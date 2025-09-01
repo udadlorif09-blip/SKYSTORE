@@ -1,0 +1,104 @@
+import { useState } from "react"; import { Card, CardContent } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input"; import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"; import { motion } from "framer-motion";
+
+export default function TopUpGame() { const [game, setGame] = useState(""); const [userId, setUserId] = useState(""); const [amount, setAmount] = useState(""); const [payment, setPayment] = useState(""); const [success, setSuccess] = useState(false); const [history, setHistory] = useState([]);
+
+const handleTopUp = () => { if (game && userId && amount && payment) { setSuccess(true); const newTransaction = { id: Date.now(), game, userId, amount, payment, date: new Date().toLocaleString(), }; setHistory([newTransaction, ...history]);
+
+setGame("");
+  setUserId("");
+  setAmount("");
+  setPayment("");
+} else {
+  alert("Lengkapi semua data terlebih dahulu!");
+}
+
+};
+
+return ( <div className="min-h-screen bg-gray-100 p-6 flex flex-col items-center"> <motion.div className="flex items-center space-x-2 mb-6" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} > <img src="/skystore-logo.png" alt="SKYSTORE Logo" className="w-12 h-12 rounded-full" /> <h1 className="text-3xl font-bold">SKYSTORE</h1> </motion.div>
+
+<Card className="w-full max-w-md shadow-lg rounded-2xl mb-6">
+    <CardContent className="space-y-4 p-6">
+      <div>
+        <label className="font-semibold">Pilih Game</label>
+        <Select value={game} onValueChange={setGame}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Pilih game" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ml">Mobile Legends</SelectItem>
+            <SelectItem value="ff">Free Fire</SelectItem>
+            <SelectItem value="pubg">PUBG Mobile</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
+        <label className="font-semibold">User ID</label>
+        <Input value={userId} onChange={(e) => setUserId(e.target.value)} placeholder="Masukkan User ID" />
+      </div>
+
+      <div>
+        <label className="font-semibold">Nominal</label>
+        <Select value={amount} onValueChange={setAmount}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Pilih nominal" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="50000">50.000</SelectItem>
+            <SelectItem value="100000">100.000</SelectItem>
+            <SelectItem value="200000">200.000</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
+        <label className="font-semibold">Metode Pembayaran</label>
+        <Select value={payment} onValueChange={setPayment}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Pilih metode" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="gopay">GoPay</SelectItem>
+            <SelectItem value="ovo">OVO</SelectItem>
+            <SelectItem value="dana">DANA</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Button className="w-full mt-4" onClick={handleTopUp}>
+        Top Up Sekarang
+      </Button>
+
+      {success && (
+        <motion.div
+          className="mt-4 p-3 bg-green-100 text-green-700 rounded-xl text-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          ✅ Top up berhasil! Diamond akan masuk dalam beberapa menit.
+        </motion.div>
+      )}
+    </CardContent>
+  </Card>
+
+  {history.length > 0 && (
+    <Card className="w-full max-w-md shadow-md rounded-2xl">
+      <CardContent className="p-6">
+        <h2 className="text-xl font-bold mb-4">Riwayat Transaksi</h2>
+        <div className="space-y-3">
+          {history.map((trx) => (
+            <div key={trx.id} className="p-3 bg-white rounded-xl shadow-sm border">
+              <p><span className="font-semibold">Game:</span> {trx.game}</p>
+              <p><span className="font-semibold">User ID:</span> {trx.userId}</p>
+              <p><span className="font-semibold">Nominal:</span> Rp {trx.amount}</p>
+              <p><span className="font-semibold">Pembayaran:</span> {trx.payment}</p>
+              <p className="text-gray-500 text-sm">{trx.date}</p>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  )}
+</div>
+
+); }
